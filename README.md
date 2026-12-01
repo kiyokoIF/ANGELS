@@ -1,7 +1,38 @@
 # ANGELS
-A series of sacred musical objects to find god. 
+My capstone project will consist of a series of 3 sacred musical objects in search of god.
 
-Like Simone Weil and Rilke, I am in search of impossible beauty. For to consume is to destroy. To desire is to enforce infinite separation. Only god can cross this distance. All we can do is wait. These instruments are my prayer, my turning towards god. For there is no heaven or hell, only infinite now.
+Like Rilke, I am in search of impossible beauty. For to consume is to destroy. To desire is to enforce infinite separation. Only god can cross this distance. All we can do is wait. These instruments are my prayer, my turning towards god. For there is no heaven or hell, only infinite now.
 
-### ANGEL_001
+> For beauty is nothing\
+> but the beginning of terror, which we still are just able to endure
+
+_— "The First Elegy" by Rilke_
+
+## ANGEL_001
 This angel forces the user to play it with their hands held in prayer. To release pressure is to drop the object, we are forced to hold our attention `en hypomene` like Weil. The goal is to overwhelm the user with options and controls to induce a state of divine inspiration to heighten this feeling of `hypomene`.
+
+## ANGEL_002
+ANGEL_002 will be a wind instrument inspired by Rilke's first sonnet in the second half of his `Sonnets to Orpheus`. It will focus on breath as exchange of space. As Rilke put it: "Breathing: you invisible poem! Complete / interchange of our own / essence with world-space." We are Creation. We are not separate from Creation. Aesthetically, I want this to be a wearable headpiece inspired by the Seraphim. Wings will be attached to the back of the head and wrap around to cover the face. The wings will be crocheted and dyed by hand. The board will be held up by the wings and have a similar speaker set-up to the first ANGEL. The instrument will produce a polyphonic flute sound that will be controlled by touch sensors along the wings. 
+
+## ANGEL_003
+ANGEL_003 will be designed around a pair of headphones. The user will place their hands on each of the earpieces making contact with several sensors. The data from these sensors will then be taken into a generative ambient soundscape inspired by OHYUNG's album `IOWA` and Grouper's album `A I A: Dream Loss`. The goal of this soundscape is to create what Hayden Anhedönia (AKA Ethel Cain) describes as "the Ring." This "Ring" serves as a portal to "Pull" the user towards the "Divine Theatre" to get close to god. While Anhedönia is afraid of actual contact with god, I wish to go further. Porette describes a state of annihilation of the self through divine Love: "brought to Nothing . . . through the Divine Will. Her last name is: Forgetting" (Porette 21-22). The goal of this ANGEL is to focus solely on divinity, taking away the use of the hands and their ability to possess and consume. The hardware specifications will be quite similar to ANGEL_001 with only minor modifications. The greatest challenge will be the composition. 
+
+## Background
+I am deeply inspired by the ideas of Christian mystics like Marguerite Porète and Simone Weil. Their work revolves around the triangulation and paradox of eros. In her essay "Eros the Bittersweet," Anne Carson describes this triangle as such: "[W]here eros is lack, its activation calls for three structural components—lover, beloved, and that which comes between them" (Carson 16). Eros is a struggle against the boundaries of selfhood: that "I" am separate from "you" and "love" is the mediator keeping us apart and together. Eros is painful knowledge of beginnings and endings, the edges of our selves. 
+
+It is in this paradox that Marguerite Porète localizes her love of god. In Porète's love triangle, she is lover, god is beloved, and the fear of annihilation is what keeps them apart. To reach for God, to love God, is to accept this annihilation: "And so the Soul abandons this Will and the Will abandons this Soul, and then returns and surrenders and submits to God" (Porète 144). She has been given free will by God so that she can return it from whence it came (Carson Decreation). This act leaves her empty where she names her Soul "the Unknown" and "The Brought to Nothing" (Porète 21). Porète views Love as an act of Will with herself as lover yet also knows that she must be beloved with God as lover. The collision of these two opposing ideas is what leads to the annihilation of her will. 
+
+For Simone Weil, it is a similar acceptance of her position as beloved (object). In her book `Waiting for God`, Weil develops two core concepts to her understanding of god: `affliction` (from the French "malheur") and `hypomene` (Greek for waiting / attention). Weil describes affliction as a state of complete destitution: "Affliction is an uprooting of life, a more or less attenuated equivalent to death" (Weil). For Weil, affliction is the epitome of the separation of herself from God, our third component to the triangle of eros. Affliction reduces her from subject (lover) to object (beloved): "a little piece of flesh, naked, inert, and bleeding beside a ditch; [...] nameless" (Weil). How then can an object love without acting? Simone Weil answers by turning her attention towards God. "Attention consists of suspending our thought, leaving it detached, empty and ready" for God (Weil). She seeks to keep herself empty, make herself accursed, and deprive herself to reach "this agony beyond all others, this marvel of love, [that] is the crucifixion" (Weil). For what is asceticism but getting as close as possible to the edge of ourself, the edge of our possibilities? For Simone Weil and Marguerite Porète, they happily throw themselves off this edge knowing God will reach across the chasm of Love and catch them. 
+
+This can be viewed through the lens of desiring-production. Deleuze and Guattari tell us that desire is productive. The act of _eros_ produces an object, if only in a world of unreality. It is only through external causality that this triangulation of subject, reach, and object collapses into materiality. The act of eros on behalf of Porète and Weil _creates_ God. What is Communion or Apotheosis if not an intense flow of desire? Alongside desiring-production, Deleuze and Guattari present the body-without-organs, a state of consciousness where physical desires (ie. to eat, to breathe, to reproduce, etc.) are not present. A dissociation between body and mind. An altered-state of consciousness. This is what Simone Weil was reaching for through her anorexia: a denial of the body to more fully be a conduit for Godly desire. This is what ultimately kills her. 
+
+Inspired by these mystics before me, I want to create my own pathway toward the self-annihilation of apotheosis. 
+
+I have gotten close on a couple of occasions. The first was traveling through big sky country and dissolving into the infinite horizon. The second was listening to `IOWA` by OHYUNG, my first truly transcendent ambient experience. The third was seeing Jay DeFeo's `Rose` at the Whitney and seeing God in visual art for the first time. There have been more, but these are from this past year. As I stated in the introduction, I get close to God through experiences of supernatural beauty: "For beauty is nothing / but the beginning of terror, which we still are just able to endure" ("The First Elegy" Rilke). This beauty tells me I am part of the fabric of Everything, uncontained, breathing myself out and away. Feeling the edge of my self and reaching my fingers just barely past it. Through these instruments, I hope to create the beauty that moves me. The reach is always futile, but Anne Carson tells us it's okay. For there is nothing that matters except the reaching. 
+
+> Come to me now: loose me from hard \
+> care and all my heart longs \
+> to accomplish, accomplish. You \
+> 	be my ally
+
+*Sappho frag. 1* (trans. Anne Carson)

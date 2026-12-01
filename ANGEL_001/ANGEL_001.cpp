@@ -3,13 +3,29 @@
 #include "per/mxc6655.h"
 #include "per/cap1203.h"
 
-#define ADC_CHANNELS 	6	// number of ADC Channels needed 
+#define ADC_CHANNELS 	7	// number of ADC Channels needed 
 
 #define BYTE_TO_BINARY_PATTERN "%c%c%c"
 #define BYTE_TO_BINARY(byte)  \
   ((byte) & 0x04 ? '#' : '.'), \
   ((byte) & 0x02 ? '#' : '.'), \
   ((byte) & 0x01 ? '#' : '.') 
+
+#define FSR_PINKY 	Pin(PORTC, 0)
+#define FSR_RING 	Pin(PORTC, 1)
+#define FSR_MIDDLE 	Pin(PORTA, 0)
+#define FSR_INDEX 	Pin(PORTA, 1)
+#define FSR_THUMB 	Pin(PORTA, 2)
+#define FSR_PALM 	Pin(PORTA, 3)
+#define TEMP_SENS 	Pin(PORTA, 4)
+
+#define IDXPNK 	0
+#define IDXRNG 	1
+#define IDXMID 	2
+#define IDXIND 	3
+#define IDXTHB 	4
+#define IDXPLM 	5
+#define IDXTMP 	6
 
 using namespace daisy;
 using namespace daisysp;
@@ -18,19 +34,62 @@ DaisySeed hw;
 
 I2CHandle i2c;
 
-MXC6655 *accel;
+MXC6655 accel;
 
-CAP1203 *cap;
+#define NUM_OSC 7
 
-Oscillator osc;
+Oscillator osc[NUM_OSC];
+Oscillator test;
+WhiteNoise noise;
+OnePole filt[NUM_OSC];
+OnePole outNoiseFilt;
+
+float ADC_INPUT[ADC_CHANNELS];
+
+float root;
+
+float osc_mult[NUM_OSC][2] = {{4.0, 4.5},			///< PINKY (octave or 9th)
+							  {18.0/5.0, 16.0/5.0},	///< RING (m7th or m6th)
+							  {3.0, 3.0},			///< MIDDLE (5th)
+							  {8.0/3.0, 12.0/5.0},	///< INDEX (4th or m3rd)
+							  {2.0, 2.25},			///< THUMB (octave or 9th)
+							  {1.5, 1.5},			///< FIFTH
+							  {1.0, 1.0}};			///< ROOT
+
+float GetSig(int idx, float fsr) {
+	float n = filt[idx].Process(noise.Process()) * 0.15;
+	float mult = (fsr < 0.0) ? osc_mult[idx][0] : osc_mult[idx][1]; 
+	osc[idx].SetFreq(root * (mult + n));
+	float sig = osc[idx].Process();
+	
+	float vol = (fsr * 1.5);
+	if (vol > 1.0) vol = 1.0;
+
+	if (idx >= IDXPLM)
+		return sig;
+	else
+		return sig * vol;
+	
+}
 
 void AudioCallback(AudioHandle::InputBuffer in, AudioHandle::OutputBuffer out, size_t size)
 {
+	// calculating new root
+	root = (((ADC_INPUT[IDXPLM] + 1.0) / 2.0) * 70.0) + 150.0;
+	
 	for (size_t i = 0; i < size; i++)
 	{
-		float sig = osc.Process();
-		out[0][i] = sig;
-		out[1][i] = sig;
+		// float testOut = test.Process();
+		// out[0][i] = 0;
+		// out[1][i] = 0;
+		// for (int j = 0; j < NUM_OSC; j++) {
+		// 	float sig = GetSig(j, ADC_INPUT[j % ADC_CHANNELS]);
+		// 	out[0][i] += sig;
+		// 	out[1][i] += sig;
+		// }
+
+		out[0][i] = 0;
+		out[1][i] = 0;
 	}
 }
 
@@ -47,37 +106,52 @@ int main(void)
 	hw.SetAudioBlockSize(4);
 	hw.SetAudioSampleRate(SaiHandle::Config::SampleRate::SAI_48KHZ);
 
-	osc.Init(hw.AudioSampleRate());
-	osc.SetFreq(50);
-	osc.SetAmp(1);
-	osc.SetWaveform(osc.WAVE_SIN); 
+	noise.Init();
 
-	amp_sd.Write(false);
+	for (int i = 0; i < NUM_OSC; i++) {
+		filt[i].Init();
+		filt[i].SetFrequency(40.0);
+		osc[i].Init(hw.AudioSampleRate());
+		osc[i].SetAmp(1.0 / ((float) NUM_OSC));
+		osc[i].SetWaveform(osc[i].WAVE_TRI); 
+	}
 
-	// // Setting up ADCs
-	// AdcChannelConfig adc_config[ADC_CHANNELS];
+	test.Init(hw.AudioSampleRate());
+	test.SetAmp(0.25);
+	test.SetWaveform(test.WAVE_SIN);
+	test.SetFreq(250);
+
+	outNoiseFilt.Init();
+	outNoiseFilt.SetFrequency(30);
+
+	// Speaker Amp Enabled
+	amp_sd.Write(true); 
+
+	// Setting up ADCs
+	AdcChannelConfig adc_config[ADC_CHANNELS];
 	
-	// adc_config[0].InitSingle(seed::A0);
-	// adc_config[1].InitSingle(seed::A1);
-	// adc_config[2].InitSingle(seed::A2);
-	// adc_config[3].InitSingle(seed::A3);
-	// adc_config[4].InitSingle(seed::A4);
-	// adc_config[5].InitSingle(seed::A5);
+	adc_config[0].InitSingle(FSR_PINKY); 	///< FSR1 -- PINKY
+	adc_config[1].InitSingle(FSR_RING);		///< FSR2 -- RING
+	adc_config[2].InitSingle(FSR_MIDDLE);	///< FSR3 -- MIDDLE
+	adc_config[3].InitSingle(FSR_INDEX);	///< FSR4 -- INDEX
+	adc_config[4].InitSingle(FSR_THUMB);	///< FSR5 -- THUMB
+	adc_config[5].InitSingle(FSR_PALM);		///< FSR6 -- PALM
+	adc_config[6].InitSingle(TEMP_SENS);	///< TEMP
 
-	// // Initialize the ADC peripheral with that configuration
-	// hw.adc.Init(adc_config, ADC_CHANNELS);
+	// Initialize the ADC peripheral with that configuration
+	hw.adc.Init(adc_config, ADC_CHANNELS);
 
-	// // Start the ADC
-	// hw.adc.Start();	
+	// Start the ADC
+	hw.adc.Start();	
 
-	// // Serial Output
-	// hw.StartLog();
-	// System::Delay(500);
-	// hw.PrintLine("Serial Out Working. SAI1: %d SAI2: %d", hw.AudioSaiHandle().IsInitialized(), sai_2_handle_.IsInitialized());
+	// Serial Output
+	// NOTE: USB logging just doesn't work because I didn't 
+	//   attach VBUS to PA9 (will change on future PCB Revs)
+	hw.StartLog();  // not hanging inside usb error handler
+	hw.PrintLine("Serial Working");
 
 	// Setting up I2C comms for peripherals
 	I2CHandle::Config i2c_conf;
-
 	i2c_conf.periph 		= I2CHandle::Config::Peripheral::I2C_2;
     i2c_conf.speed 			= I2CHandle::Config::Speed::I2C_400KHZ;
     i2c_conf.mode 			= I2CHandle::Config::Mode::I2C_MASTER;
@@ -86,58 +160,22 @@ int main(void)
 
     i2c.Init(i2c_conf);
 
-	// System::Delay(500);
-
-	accel = new MXC6655();
-
-	if (!accel->Init(&i2c)) {
-		hw.PrintLine("MXC6655 not found");
-		while(1){}
-	} else {
-		hw.PrintLine("MXC6655 found");
+	if (!accel.Init(&i2c)) {
+		while(1);
 	}
 
-	// System::Delay(500);
-
-	cap = new CAP1203(); 
-
-	if (!cap->Init(&i2c)) {
-		hw.PrintLine("CAP1203 not found");
-		while(1){}
-	} else {
-		hw.PrintLine("CAP1203 found");
+	for (int i = 0; i < ADC_CHANNELS; i ++) {
+		ADC_INPUT[i] = 0.0;
 	}
-
-	// System::Delay(500);
-
-	// // Start Audio
-	
-	
-	// while(1) {
-
-	// 	for (int i = 0; i < ADC_CHANNELS; i++) {
-	// 		int value = hw.adc.Get(i);
-
-	// 		float percent = (float) value / 65536.0f;
-
-	// 		hw.Print("ADC%d: %.3f  ", i, percent);
-	// 	}
-
-	// 	accel->Update();
-	// 	cap->Update();
-
-	// 	hw.PrintLine("X: %5d, Y: %5d, Z:%5d, CAP:" BYTE_TO_BINARY_PATTERN, accel->getX(), accel->getY(), accel->getZ(), BYTE_TO_BINARY(cap->getSens()));
-
-	// 	System::Delay(100);
-	// }
 
 	hw.StartAudio(AudioCallback);
-	bool ledStat = true;
+	led.Write(true);
 	while (1) {
-		accel->Update();
-	 	cap->Update();
-		hw.PrintLine("X: %5d, Y: %5d, Z:%5d, CAP:" BYTE_TO_BINARY_PATTERN, accel->getX(), accel->getY(), accel->getZ(), BYTE_TO_BINARY(cap->getSens()));
-		led.Write(ledStat = !ledStat);
-		System::Delay(100);
+		accel.Update();
+
+		for (int i = 0; i < ADC_CHANNELS; i ++) {
+			ADC_INPUT[i] = (hw.adc.GetFloat(i) * 2.0) - 1.0;
+		}
+		// System::Delay(1);
 	}
 }

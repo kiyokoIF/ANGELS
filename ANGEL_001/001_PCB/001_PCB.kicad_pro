@@ -39,18 +39,18 @@
         "other_text_thickness": 0.15,
         "other_text_upright": false,
         "pads": {
-          "drill": 2.4,
-          "height": 3.0,
-          "width": 3.0
+          "drill": 1.0,
+          "height": 1.8,
+          "width": 1.8
         },
         "silk_line_width": 0.1,
         "silk_text_italic": false,
-        "silk_text_size_h": 1.0,
-        "silk_text_size_v": 1.0,
+        "silk_text_size_h": 0.75,
+        "silk_text_size_v": 0.75,
         "silk_text_thickness": 0.1,
         "silk_text_upright": false,
         "zones": {
-          "min_clearance": 0.25
+          "min_clearance": 0.2
         }
       },
       "diff_pair_dimensions": [
@@ -105,8 +105,8 @@
         "pth_inside_courtyard": "error",
         "shorting_items": "error",
         "silk_edge_clearance": "ignore",
-        "silk_over_copper": "warning",
-        "silk_overlap": "warning",
+        "silk_over_copper": "ignore",
+        "silk_overlap": "ignore",
         "skew_out_of_range": "error",
         "solder_mask_bridge": "error",
         "starved_thermal": "error",
@@ -195,6 +195,7 @@
       ],
       "track_widths": [
         0.0,
+        0.2,
         0.3,
         0.4,
         0.5
@@ -520,6 +521,21 @@
         "microvia_drill": 0.1,
         "name": "POWER",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.3,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3
+      },
+      {
+        "clearance": 0.2,
+        "diff_pair_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "VBUS",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 0,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.5,
@@ -533,14 +549,43 @@
     },
     "net_colors": null,
     "netclass_assignments": null,
-    "netclass_patterns": []
+    "netclass_patterns": [
+      {
+        "netclass": "POWER",
+        "pattern": "+*"
+      },
+      {
+        "netclass": "VBUS",
+        "pattern": "VIN"
+      },
+      {
+        "netclass": "VBUS",
+        "pattern": "Net-(D3-K)"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "Net-(U6-EN)"
+      },
+      {
+        "netclass": "VBUS",
+        "pattern": "Net-(U3-VO)"
+      },
+      {
+        "netclass": "POWER",
+        "pattern": "Net-(U6-SW)"
+      },
+      {
+        "netclass": "VBUS",
+        "pattern": "GNDA"
+      }
+    ]
   },
   "pcbnew": {
     "last_paths": {
       "idf": "",
       "netlist": "",
-      "plot": "PCB_gerbers",
-      "specctra_dsn": "",
+      "plot": "PCB_gerbers/",
+      "specctra_dsn": "001_PCB.dsn",
       "vrml": ""
     },
     "page_layout_descr_file": ""
@@ -699,7 +744,7 @@
         "uuid": "e5f3e055-7abc-4439-b97f-1492eb9e400f"
       }
     ],
-    "used_designators": "C42",
+    "used_designators": "JP1-4,TP1-7,RV1-6,P1-6,J1-5,LS1,L1,R1-19,BT1,H1-2,SW1-2,U1-12,C1-39,FB1-2,Y1,#PWR1-92,D1-3",
     "variants": []
   },
   "sheets": [

@@ -33,11 +33,11 @@
 #define CAP1203_S3INPCAL				0xB3
 #define CAP1203_S1CALLSB				0xB9
 
-#define CAP1203_PRODUCT_ID				0xFD
-#define CAP1203_MAN_ID					0xFE
+#define CAP1203_PRODUCT_ID				((uint8_t) 0xFD)
+#define CAP1203_MAN_ID					((uint8_t) 0xFE)
 #define CAP1203_REV						0xFF	
 
-#define TIMEOUT 1000
+#define TIMEOUT 10000000
 
 using namespace daisy;
 

@@ -29,21 +29,27 @@ I2C REGISTERS
 /*=========================================================================
 I2C BIT MASKS
 -----------------------------------------------------------------------*/
-#define MXC6655_MASK_DEV_ID 0xFA        ///< Binary & with DEVID should be 0
+#define MXC6655_MASK_DEV_ID 0x05        ///< Binary & with DEVID should be 0
 #define MXC6655_MASK_DATA_INT 0x01      ///< Binary & means data ready
 
 /*=========================================================================*/
 
-#define TIMEOUT 1000
+#define TIMEOUT 10000000
 
 using namespace daisy;
 
 class MXC6655 {
 public:
     I2CHandle *i2c;
-    int16_t X;
-    int16_t Y;
-    int16_t Z;
+    int16_t X_0;
+    int16_t X_1;
+    int16_t Y_0;
+    int16_t Y_1;
+    int16_t Z_0;
+    int16_t Z_1;
+    double avg_time;
+    double weight;
+    uint32_t time_at_prev;
     uint8_t buf[2];
 
     /**
@@ -73,7 +79,7 @@ public:
      * @brief Initialize the device to default settings
      * @return boolean if initialization was successful or not
      */
-    bool Init(I2CHandle *_i2c);
+    bool Init(I2CHandle *_i2c, double _weight = 0.8);
 
     /**
      * @brief Called to update X Y, and Z coordinates
@@ -81,9 +87,13 @@ public:
      */
     void Update();
 
-    int16_t getX() { return X; };
-    int16_t getY() { return Y; };
-    int16_t getZ() { return Z; };
+    /**
+     * @brief Linearly interpo0lates between the prev and current to 
+     * smooth out reads
+     */
+    double getX();
+    double getY();
+    double getZ();
 };
 
 #endif
