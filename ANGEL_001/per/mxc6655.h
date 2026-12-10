@@ -34,13 +34,17 @@ I2C BIT MASKS
 
 /*=========================================================================*/
 
+#define MXC6655_ALERT_PIN Pin(PORTE, 0)
+
 #define TIMEOUT 10000000
 
 using namespace daisy;
 
 class MXC6655 {
-public:
+private:
     I2CHandle *i2c;
+    GPIO alert;
+
     int16_t X_0;
     int16_t X_1;
     int16_t Y_0;

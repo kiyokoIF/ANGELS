@@ -39,11 +39,14 @@
 
 #define TIMEOUT 10000000
 
+#define CAP1203_ALERT_PIN Pin(PORTE, 1)
+
 using namespace daisy;
 
 class CAP1203 {
 private:
     I2CHandle *i2c;
+    GPIO alert;
     uint8_t sens;
 
     /**

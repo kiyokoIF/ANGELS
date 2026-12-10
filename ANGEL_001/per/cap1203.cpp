@@ -3,6 +3,8 @@
 bool CAP1203::Init(I2CHandle *_i2c) {
     i2c = _i2c;
 
+    alert.Init(CAP1203_ALERT_PIN, GPIO::Mode::INPUT);
+
     Read(CAP1203_PRODUCT_ID, 1);
     if (buf[0] != 0x6D) return false;
 
@@ -36,8 +38,11 @@ void CAP1203::Read(uint16_t REG, uint16_t size) {
 
 void CAP1203::Update() {
     // check if interrupt
-    Read(CAP1203_MAIN_CTRL_REG, 1);
-    if (!buf[0]) return;
+    // Active low alert pin
+    if (alert.Read()) return;
+
+    // Read(CAP1203_MAIN_CTRL_REG, 1);
+    // if (!buf[0]) return;
 
     Read(CAP1203_SENSOR_INPUTS, 1);
     sens = buf[0];

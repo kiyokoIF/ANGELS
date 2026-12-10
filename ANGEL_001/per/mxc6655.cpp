@@ -4,6 +4,8 @@
 bool MXC6655::Init(I2CHandle *_i2c, double _weight) {
     i2c = _i2c;
 
+    alert.Init(MXC6655_ALERT_PIN, GPIO::Mode::INPUT);
+
     weight = _weight;
 
     X_0 = 0;
@@ -53,8 +55,12 @@ int16_t MXC6655::byteToInt() {
 
 void MXC6655::Update() {
     // Check if data ready?
-    Read(MXC6655_REG_DATA_INT, 1);
-    if (!(buf[0] & MXC6655_MASK_DATA_INT)) return;
+    // Active Low interrupt pin reset once data is read. 
+    // Save I2C time and CPU cycles because I2C is blocking here
+    if (alert.Read()) return;
+
+    // Read(MXC6655_REG_DATA_INT, 1);
+    // if (!(buf[0] & MXC6655_MASK_DATA_INT)) return;
 
     uint32_t now = System::GetNow();
     uint32_t time_since = now - time_at_prev;

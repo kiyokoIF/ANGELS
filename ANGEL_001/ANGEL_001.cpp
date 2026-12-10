@@ -11,13 +11,13 @@
   ((byte) & 0x02 ? '#' : '.'), \
   ((byte) & 0x01 ? '#' : '.') 
 
-#define FSR_PINKY 	Pin(PORTC, 0)
-#define FSR_RING 	Pin(PORTC, 1)
-#define FSR_MIDDLE 	Pin(PORTA, 0)
-#define FSR_INDEX 	Pin(PORTA, 1)
-#define FSR_THUMB 	Pin(PORTA, 2)
-#define FSR_PALM 	Pin(PORTA, 3)
-#define TEMP_SENS 	Pin(PORTA, 4)
+#define FSR_PINKY 	Pin(PORTB, 0)
+#define FSR_RING 	Pin(PORTC, 5)
+#define FSR_MIDDLE 	Pin(PORTC, 4)
+#define FSR_INDEX 	Pin(PORTA, 7)
+#define FSR_THUMB 	Pin(PORTA, 6)
+#define FSR_PALM 	Pin(PORTA, 5)
+#define TEMP_SENS 	Pin(PORTB, 1)
 
 #define IDXPNK 	0
 #define IDXRNG 	1
@@ -33,6 +33,8 @@ using namespace daisysp;
 DaisySeed hw;
 
 I2CHandle i2c;
+
+CAP1203 cap;
 
 MXC6655 accel;
 
@@ -80,17 +82,25 @@ void AudioCallback(AudioHandle::InputBuffer in, AudioHandle::OutputBuffer out, s
 	for (size_t i = 0; i < size; i++)
 	{
 		// float testOut = test.Process();
-		// out[0][i] = 0;
-		// out[1][i] = 0;
-		// for (int j = 0; j < NUM_OSC; j++) {
-		// 	float sig = GetSig(j, ADC_INPUT[j % ADC_CHANNELS]);
-		// 	out[0][i] += sig;
-		// 	out[1][i] += sig;
-		// }
-
 		out[0][i] = 0;
 		out[1][i] = 0;
+		for (int j = 0; j < NUM_OSC; j++) {
+			float sig = GetSig(j, ADC_INPUT[j % ADC_CHANNELS]);
+			out[0][i] += sig;
+			out[1][i] += sig;
+		}
+
+
 	}
+}
+
+int write(int32_t file, uint8_t *ptr, int32_t len)
+{
+    for (int i = 0; i < len; i++) 
+    {
+        ITM_SendChar(*ptr++);
+    }
+    return len;
 }
 
 int main(void)
@@ -100,14 +110,16 @@ int main(void)
 	GPIO led;
 	GPIO amp_sd;
 
-	led.Init(Pin(PORTC, 7), GPIO::Mode::OUTPUT);
-	amp_sd.Init(Pin(PORTC, 15), GPIO::Mode::OUTPUT);
+	led.Init(Pin(PORTB, 13), GPIO::Mode::OUTPUT);
+	amp_sd.Init(Pin(PORTB, 12), GPIO::Mode::OUTPUT);
 
-	hw.SetAudioBlockSize(4);
-	hw.SetAudioSampleRate(SaiHandle::Config::SampleRate::SAI_48KHZ);
+	// test.Init(hw.AudioSampleRate());
+	// test.SetAmp(0.5);
+	// test.SetWaveform(test.WAVE_SIN);
+	// test.SetFreq(440.0);
 
 	noise.Init();
-
+	
 	for (int i = 0; i < NUM_OSC; i++) {
 		filt[i].Init();
 		filt[i].SetFrequency(40.0);
@@ -115,11 +127,6 @@ int main(void)
 		osc[i].SetAmp(1.0 / ((float) NUM_OSC));
 		osc[i].SetWaveform(osc[i].WAVE_TRI); 
 	}
-
-	test.Init(hw.AudioSampleRate());
-	test.SetAmp(0.25);
-	test.SetWaveform(test.WAVE_SIN);
-	test.SetFreq(250);
 
 	outNoiseFilt.Init();
 	outNoiseFilt.SetFrequency(30);
@@ -144,25 +151,28 @@ int main(void)
 	// Start the ADC
 	hw.adc.Start();	
 
-	// Serial Output
-	// NOTE: USB logging just doesn't work because I didn't 
-	//   attach VBUS to PA9 (will change on future PCB Revs)
-	hw.StartLog();  // not hanging inside usb error handler
-	hw.PrintLine("Serial Working");
+	// SWD Print Output
+	printf("Serial Working\n");
 
 	// Setting up I2C comms for peripherals
 	I2CHandle::Config i2c_conf;
-	i2c_conf.periph 		= I2CHandle::Config::Peripheral::I2C_2;
+	i2c_conf.periph 		= I2CHandle::Config::Peripheral::I2C_1;
     i2c_conf.speed 			= I2CHandle::Config::Speed::I2C_400KHZ;
     i2c_conf.mode 			= I2CHandle::Config::Mode::I2C_MASTER;
-    i2c_conf.pin_config.scl = Pin(PORTB, 10);
-    i2c_conf.pin_config.sda = Pin(PORTB, 11);
+    i2c_conf.pin_config.scl = Pin(PORTB, 8);
+    i2c_conf.pin_config.sda = Pin(PORTB, 9);
 
     i2c.Init(i2c_conf);
 
-	if (!accel.Init(&i2c)) {
-		while(1);
-	}
+	// if (!accel.Init(&i2c)) {
+	// 	while(1);
+	// }
+	// printf("MXC6655 Working\n");
+
+	// if (!cap.Init(&i2c)) {
+	// 	while(1);
+	// }
+	// printf("CAP1203 Working\n");
 
 	for (int i = 0; i < ADC_CHANNELS; i ++) {
 		ADC_INPUT[i] = 0.0;
@@ -170,11 +180,17 @@ int main(void)
 
 	hw.StartAudio(AudioCallback);
 	led.Write(true);
+
+	char p[] = "Hello, World\n";
+
 	while (1) {
-		accel.Update();
+		// accel.Update();
+
+		write(0, p, 13);
 
 		for (int i = 0; i < ADC_CHANNELS; i ++) {
 			ADC_INPUT[i] = (hw.adc.GetFloat(i) * 2.0) - 1.0;
+			// ADC_INPUT[i] = 0.5;
 		}
 		// System::Delay(1);
 	}
