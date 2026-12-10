@@ -1,7 +1,7 @@
 #include "daisy_seed.h"
 #include "daisysp.h"
-#include "per/mxc6655.h"
-#include "per/cap1203.h"
+// #include "per/mxc6655.h"
+// #include "per/cap1203.h"
 
 #define ADC_CHANNELS 	7	// number of ADC Channels needed 
 
@@ -19,6 +19,8 @@
 #define FSR_PALM 	Pin(PORTA, 5)
 #define TEMP_SENS 	Pin(PORTB, 1)
 
+#define CHORD_SENSITIVITY -0.95
+
 #define IDXPNK 	0
 #define IDXRNG 	1
 #define IDXMID 	2
@@ -31,12 +33,6 @@ using namespace daisy;
 using namespace daisysp;
 
 DaisySeed hw;
-
-I2CHandle i2c;
-
-CAP1203 cap;
-
-MXC6655 accel;
 
 #define NUM_OSC 7
 
@@ -59,7 +55,7 @@ float osc_mult[NUM_OSC][2] = {{4.0, 4.5},			///< PINKY (octave or 9th)
 							  {1.0, 1.0}};			///< ROOT
 
 float GetSig(int idx, float fsr) {
-	float n = filt[idx].Process(noise.Process()) * 0.15;
+	float n = filt[idx].Process(noise.Process()) * ADC_INPUT[IDXTMP];
 	float mult = (fsr < 0.0) ? osc_mult[idx][0] : osc_mult[idx][1]; 
 	osc[idx].SetFreq(root * (mult + n));
 	float sig = osc[idx].Process();
@@ -71,7 +67,6 @@ float GetSig(int idx, float fsr) {
 		return sig;
 	else
 		return sig * vol;
-	
 }
 
 void AudioCallback(AudioHandle::InputBuffer in, AudioHandle::OutputBuffer out, size_t size)
@@ -84,23 +79,21 @@ void AudioCallback(AudioHandle::InputBuffer in, AudioHandle::OutputBuffer out, s
 		// float testOut = test.Process();
 		out[0][i] = 0;
 		out[1][i] = 0;
+
+		// If hand is not on the sensor don't make sound.
 		for (int j = 0; j < NUM_OSC; j++) {
 			float sig = GetSig(j, ADC_INPUT[j % ADC_CHANNELS]);
 			out[0][i] += sig;
 			out[1][i] += sig;
 		}
-
+		
+		if (ADC_INPUT[IDXPLM] < CHORD_SENSITIVITY) {
+			float scale = (ADC_INPUT[IDXPLM] + 1.0) / (CHORD_SENSITIVITY + 1.0);
+			out[0][i] *= scale;
+			out[1][i] *= scale;
+		}
 
 	}
-}
-
-int write(int32_t file, uint8_t *ptr, int32_t len)
-{
-    for (int i = 0; i < len; i++) 
-    {
-        ITM_SendChar(*ptr++);
-    }
-    return len;
 }
 
 int main(void)
@@ -112,11 +105,6 @@ int main(void)
 
 	led.Init(Pin(PORTB, 13), GPIO::Mode::OUTPUT);
 	amp_sd.Init(Pin(PORTB, 12), GPIO::Mode::OUTPUT);
-
-	// test.Init(hw.AudioSampleRate());
-	// test.SetAmp(0.5);
-	// test.SetWaveform(test.WAVE_SIN);
-	// test.SetFreq(440.0);
 
 	noise.Init();
 	
@@ -151,28 +139,8 @@ int main(void)
 	// Start the ADC
 	hw.adc.Start();	
 
-	// SWD Print Output
+	// SWO Print Output
 	printf("Serial Working\n");
-
-	// Setting up I2C comms for peripherals
-	I2CHandle::Config i2c_conf;
-	i2c_conf.periph 		= I2CHandle::Config::Peripheral::I2C_1;
-    i2c_conf.speed 			= I2CHandle::Config::Speed::I2C_400KHZ;
-    i2c_conf.mode 			= I2CHandle::Config::Mode::I2C_MASTER;
-    i2c_conf.pin_config.scl = Pin(PORTB, 8);
-    i2c_conf.pin_config.sda = Pin(PORTB, 9);
-
-    i2c.Init(i2c_conf);
-
-	// if (!accel.Init(&i2c)) {
-	// 	while(1);
-	// }
-	// printf("MXC6655 Working\n");
-
-	// if (!cap.Init(&i2c)) {
-	// 	while(1);
-	// }
-	// printf("CAP1203 Working\n");
 
 	for (int i = 0; i < ADC_CHANNELS; i ++) {
 		ADC_INPUT[i] = 0.0;
@@ -181,17 +149,15 @@ int main(void)
 	hw.StartAudio(AudioCallback);
 	led.Write(true);
 
-	char p[] = "Hello, World\n";
-
 	while (1) {
-		// accel.Update();
-
-		write(0, p, 13);
-
-		for (int i = 0; i < ADC_CHANNELS; i ++) {
+		// Reading data from FSRs
+		for (int i = 0; i < ADC_CHANNELS - 1; i ++) {
 			ADC_INPUT[i] = (hw.adc.GetFloat(i) * 2.0) - 1.0;
-			// ADC_INPUT[i] = 0.5;
 		}
-		// System::Delay(1);
+
+		// Reading data from temperature sensor
+		ADC_INPUT[IDXTMP] = hw.adc.GetFloat(IDXTMP);
+
+		System::Delay(1);
 	}
 }

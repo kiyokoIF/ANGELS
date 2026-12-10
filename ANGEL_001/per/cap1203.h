@@ -18,6 +18,9 @@
 #define CAP1203_BASECOUNT				0x2E
 #define CAP1203_RECALCONFIG				0x2F
 
+#define CAP1203_T1THRESH                0x30
+#define CAP1203_T2THRESH                0x31
+#define CAP1203_T3THRESH                0x32
 #define CAP1203_STANDBYCHAN				0x40
 #define CAP1203_STANDBYCONF				0x41
 #define CAP1203_STANDBY_SENS			0x42

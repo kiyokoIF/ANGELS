@@ -27,6 +27,18 @@ bool CAP1203::Init(I2CHandle *_i2c) {
     buf[1] = 0x0C;
     i2c->TransmitBlocking(CAP1203_I2CADDR, buf, 2, TIMEOUT);
 
+    buf[0] = CAP1203_T1THRESH;
+    buf[1] = 0x08;
+    i2c->TransmitBlocking(CAP1203_I2CADDR, buf, 2, TIMEOUT);
+
+    buf[0] = CAP1203_T2THRESH;
+    buf[1] = 0x08;
+    i2c->TransmitBlocking(CAP1203_I2CADDR, buf, 2, TIMEOUT);
+
+    buf[0] = CAP1203_T3THRESH;
+    buf[1] = 0x08;
+    i2c->TransmitBlocking(CAP1203_I2CADDR, buf, 2, TIMEOUT);
+
     return true;
 }
 
@@ -39,10 +51,10 @@ void CAP1203::Read(uint16_t REG, uint16_t size) {
 void CAP1203::Update() {
     // check if interrupt
     // Active low alert pin
-    if (alert.Read()) return;
+    // if (alert.Read()) return;
 
-    // Read(CAP1203_MAIN_CTRL_REG, 1);
-    // if (!buf[0]) return;
+    Read(CAP1203_MAIN_CTRL_REG, 1);
+    if (!buf[0]) return;
 
     Read(CAP1203_SENSOR_INPUTS, 1);
     sens = buf[0];
