@@ -21,6 +21,9 @@
 
 #define CHORD_SENSITIVITY -0.95
 
+#define ROOT_RANGE  70.0
+#define ROOT_BASE 100.0
+
 #define IDXPNK 	0
 #define IDXRNG 	1
 #define IDXMID 	2
@@ -72,7 +75,7 @@ float GetSig(int idx, float fsr) {
 void AudioCallback(AudioHandle::InputBuffer in, AudioHandle::OutputBuffer out, size_t size)
 {
 	// calculating new root
-	root = (((ADC_INPUT[IDXPLM] + 1.0) / 2.0) * 70.0) + 150.0;
+	root = (((ADC_INPUT[IDXPLM] + 1.0) / 2.0) * ROOT_RANGE) + ROOT_BASE;
 	
 	for (size_t i = 0; i < size; i++)
 	{
@@ -89,6 +92,8 @@ void AudioCallback(AudioHandle::InputBuffer in, AudioHandle::OutputBuffer out, s
 		
 		if (ADC_INPUT[IDXPLM] < CHORD_SENSITIVITY) {
 			float scale = (ADC_INPUT[IDXPLM] + 1.0) / (CHORD_SENSITIVITY + 1.0);
+			scale = (scale * 2.0) - 1.0;
+			if (scale < 0.0) scale = 0.0;
 			out[0][i] *= scale;
 			out[1][i] *= scale;
 		}
